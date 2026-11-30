@@ -1,0 +1,69 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover,user-scalable=no">
+<meta name="theme-color" content="#0c2426">
+<title>Echoloop</title>
+</head>
+<body>
+
+<header>
+  <div class="brand">
+    <svg viewBox="0 0 40 40" aria-hidden="true"><circle cx="20" cy="20" r="16" fill="none" stroke="#7ff0c8" stroke-width="4" stroke-dasharray="70 31" transform="rotate(-60 20 20)"/><circle cx="20" cy="20" r="8" fill="#ff6a4d"/><circle cx="31" cy="9" r="4" fill="#ffd23f"/></svg>
+    <b>ECHO<span>LOOP</span></b><span class="pro" id="probadge" hidden>PASS</span>
+  </div>
+  <div class="stats">
+    <div class="stat"><small>Score</small><strong id="score">0</strong></div>
+    <div class="stat"><small>Echoes</small><strong id="echoes">0</strong></div>
+    <div class="stat"><small>Best</small><strong id="best">0</strong></div>
+  </div>
+</header>
+
+<main>
+  <div class="wrap" id="wrap">
+    <canvas id="cv"></canvas>
+    <div class="over" id="over">
+      <div class="card" id="menu">
+        <h1 id="ttl">Outrun yourself</h1>
+        <p id="msg">Every few seconds your recent moves return as an Echo that loops forever. Grab shards, dodge your past.</p>
+        <div class="modes" id="modes"></div>
+        <div class="day" id="dayrow" hidden><button id="dprev" aria-label="Earlier day">‹</button><span id="dlabel"></span><button id="dnext" aria-label="Later day">›</button></div>
+        <h2>Player colour</h2>
+        <div class="skins" id="skins"></div>
+        <div class="row"><button class="btn" id="go">Start loop</button><button class="btn flat" id="passbtn">Loop Pass</button></div>
+        <p class="hint" id="hint">Mouse or WASD to move, hold Space or click to phase. On touch, drag to move and hold Phase.</p>
+      </div>
+      <div class="card" id="pass" hidden>
+        <h1 id="pttl">Loop Pass</h1>
+        <p id="pmsg">More ways to outrun yourself, new content every month.</p>
+        <ul class="perks">
+          <li>Race the ghost of your best run in every mode</li>
+          <li>Mirror and Tight Loop modes</li>
+          <li>Replay the last 7 daily arenas</li>
+          <li>Every player colour, plus a new set each month</li>
+          <li>No ads between runs</li>
+        </ul>
+        <div class="price">
+          <button class="plan sel" data-plan="year"><strong id="pr-year">$29.99/yr</strong><small>Best value</small></button>
+          <button class="plan" data-plan="month"><strong id="pr-month">$4.99/mo</strong><small>Cancel anytime</small></button>
+        </div>
+        <div class="row"><button class="btn gold" id="trial">Start 3-day free trial</button></div>
+        <p class="demo" id="demonote" style="margin-top:12px">Web demo: no payment is taken. In the app this opens App Store or Google Play billing.</p>
+        <p class="hint" id="perr" hidden></p>
+        <p class="hint legal">Free for 3 days, then <span id="legalprice">$29.99/yr</span>. Renews automatically until cancelled at least 24 hours before the period ends. Manage or cancel in your App Store or Google Play account settings. <a id="terms" href="#">Terms</a> and <a id="privacy" href="#">Privacy</a>.</p>
+        <div class="row" style="margin-top:4px;justify-content:space-between"><button class="link" id="pback">Not now</button><button class="link" id="restore">Restore purchases</button><button class="link" id="preset">Reset demo</button></div>
+        <p class="hint" id="pstats"></p>
+      </div>
+    </div>
+  </div>
+  <div class="bar">
+    <small>Phase</small>
+    <div class="meter"><div id="pm"></div></div>
+    <button id="phase">Phase</button>
+  </div>
+</main>
+
+<script type="module" src="./src/main.js"></script>
+</body>
+</html>

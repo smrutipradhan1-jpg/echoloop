@@ -1,0 +1,9 @@
+{
+  "appId": "com.echoloop.game",
+  "appName": "Echoloop",
+  "webDir": "dist",
+  "backgroundColor": "#0c2426",
+  "plugins": {
+    "SplashScreen": { "backgroundColor": "#0c2426" }
+  }
+}

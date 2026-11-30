@@ -1,0 +1,22 @@
+name: Android build
+# Builds a debug APK you can install on any Android phone for testing.
+on:
+  workflow_dispatch:
+  push:
+    branches: [main]
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with: { node-version: 22, cache: npm }
+      - uses: actions/setup-java@v4
+        with: { distribution: temurin, java-version: 21 }
+      - name: Build web app and sync Android project
+        run: npm ci && cp -n .env.example .env && npm run build && npx cap sync android
+      - name: Debug APK
+        working-directory: android
+        run: ./gradlew assembleDebug --no-daemon
+      - uses: actions/upload-artifact@v4
+        with: { name: echoloop-debug-apk, path: android/app/build/outputs/apk/debug/*.apk }

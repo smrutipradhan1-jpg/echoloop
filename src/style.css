@@ -1,0 +1,74 @@
+/* VOICE occasion: an arcade game with its own brand and a subscription tier
+   IDEA a tape loop: every few seconds your recent past replays forever as an Echo
+   PICTURE the arena itself, with echoes, shards, the ghost of your best run and a loop-timer ring
+   COLOUR deep sea-green ground, coral player, butter-yellow shards, mint echoes, gold for Loop Pass
+   TYPE Bungee display + Rubik text
+   LAYOUT slim brand bar, square arena filling the rest with menu and Pass cards over it, phase bar under it */
+:root{color-scheme:dark;--bg:#0c2426;--panel:#123236;--edge:#1f4a4f;--ink:#f3efe4;--dim:#9fbdb9;--coral:#ff6a4d;--sun:#ffd23f;--mint:#7ff0c8;--gold:#f5c35b}
+*{box-sizing:border-box;min-width:0}
+[hidden]{display:none!important}
+html,body{height:100%;margin:0}
+body{background:var(--bg);color:var(--ink);font:16px/1.4 Rubik,system-ui,sans-serif;overflow:hidden;display:flex;flex-direction:column;padding-left:max(3vw,16px,env(safe-area-inset-left,0px));padding-right:max(3vw,16px,env(safe-area-inset-right,0px));padding-top:max(10px,env(safe-area-inset-top,0px));padding-bottom:max(12px,env(safe-area-inset-bottom,0px));user-select:none;-webkit-user-select:none}
+header{display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap;max-width:860px;width:100%;margin:0 auto 10px}
+.brand{display:flex;align-items:center;gap:10px}
+.brand svg{width:40px;height:40px;flex:none}
+.brand b{font:400 clamp(22px,4vw,32px)/1 Bungee,Impact,sans-serif}
+.brand b span{color:var(--coral)}
+.pro{font:600 13px/1 Rubik,sans-serif;background:var(--gold);color:#2a1d00;border-radius:6px;padding:4px 7px}
+.stats{display:flex;gap:8px}
+.stat{background:var(--panel);border:1px solid var(--edge);border-radius:10px;padding:5px 12px;text-align:right}
+.stat small{display:block;color:var(--dim);font-size:13px}
+.stat strong{font:400 20px/1.1 Bungee,Impact,sans-serif;font-variant-numeric:tabular-nums}
+#score{color:var(--sun)}
+#echoes{color:var(--mint)}
+main{flex:1;display:flex;flex-direction:column;align-items:center;gap:10px;min-height:0}
+.wrap{position:relative;flex:1;width:100%;max-width:860px;min-height:0;display:flex;align-items:center;justify-content:center}
+canvas{display:block;border-radius:18px;background:#0f2e31;box-shadow:0 0 0 2px var(--edge),0 0 0 8px #0a1f21;touch-action:none;cursor:crosshair}
+.over{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;padding:8px}
+.card{background:rgba(10,31,33,.95);border:2px solid var(--edge);border-radius:18px;padding:20px;width:min(440px,100%);max-height:100%;overflow:auto}
+.card h1{font:400 clamp(24px,5vw,36px)/1.05 Bungee,Impact,sans-serif;margin:0 0 6px;letter-spacing:-.01em}
+.card p{margin:0 0 12px;color:var(--dim)}
+.card h2{font:600 13px/1 Rubik,sans-serif;color:var(--dim);margin:14px 0 8px}
+.modes{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}
+.mode{text-align:left;background:var(--panel);color:var(--ink);border:2px solid var(--edge);border-radius:12px;padding:9px 11px;cursor:pointer;font:inherit;min-height:58px}
+.mode b{display:flex;justify-content:space-between;gap:6px;font-weight:600}
+.mode small{display:block;color:var(--dim);font-size:13px;line-height:1.3}
+.mode.sel{border-color:var(--coral);background:#1a3a3c}
+.mode:hover,.skin:hover{border-color:var(--dim)}
+.lock{color:var(--gold);font-size:13px;white-space:nowrap}
+.day{display:flex;align-items:center;justify-content:space-between;gap:8px;margin-top:8px;background:var(--panel);border-radius:10px;padding:4px}
+.day button{background:none;border:0;color:var(--ink);font-size:20px;width:44px;height:36px;cursor:pointer;border-radius:8px}
+.day button:disabled{opacity:.3;cursor:default}
+.skins{display:flex;gap:8px;flex-wrap:wrap}
+.skin{width:44px;height:44px;border-radius:50%;border:3px solid var(--edge);cursor:pointer;position:relative;padding:0}
+.skin.sel{border-color:var(--ink)}
+.skin span{position:absolute;right:-4px;bottom:-4px;background:var(--gold);color:#2a1d00;border-radius:50%;width:18px;height:18px;font-size:11px;line-height:18px;text-align:center}
+.row{display:flex;gap:8px;flex-wrap:wrap;margin-top:16px}
+.btn{font:400 17px/1 Bungee,Impact,sans-serif;background:var(--coral);color:#1b0b06;border:0;border-radius:12px;padding:14px 22px;min-height:48px;cursor:pointer;box-shadow:0 4px 0 #a8341f;flex:1}
+.btn.gold{background:var(--gold);color:#2a1d00;box-shadow:0 4px 0 #9b7420}
+.btn.flat{background:var(--panel);color:var(--ink);box-shadow:0 4px 0 #071718;flex:0 1 auto}
+.btn:hover{filter:brightness(1.08)}
+.btn:active{transform:translateY(3px);box-shadow:none}
+.btn:focus-visible,.mode:focus-visible,.skin:focus-visible{outline:3px solid var(--sun);outline-offset:2px}
+.hint{font-size:13px;margin:12px 0 0!important}
+.perks{list-style:none;padding:0;margin:0 0 14px;display:grid;gap:9px}
+.perks li{display:flex;gap:10px}
+.perks li::before{content:'';flex:none;width:12px;height:12px;margin-top:5px;border-radius:50%;background:var(--gold)}
+.price{display:flex;gap:8px}
+.plan{flex:1;background:var(--panel);border:2px solid var(--edge);border-radius:12px;padding:10px;cursor:pointer;color:var(--ink);font:inherit;text-align:left}
+.plan.sel{border-color:var(--gold)}
+.plan strong{display:block;font:400 20px/1.2 Bungee,Impact,sans-serif}
+.plan small{color:var(--dim);font-size:13px}
+.demo{border:1px dashed var(--gold);border-radius:10px;padding:8px 10px;color:var(--gold)!important;font-size:13px}
+.link{background:none;border:0;color:var(--dim);text-decoration:underline;font:inherit;font-size:13px;cursor:pointer;padding:6px 0}
+.bar{display:flex;align-items:center;gap:12px;width:100%;max-width:860px}
+.meter{flex:1;height:14px;background:var(--panel);border:1px solid var(--edge);border-radius:8px;overflow:hidden}
+.meter div{height:100%;width:100%;background:var(--mint)}
+.bar small{color:var(--dim);font-size:13px;white-space:nowrap}
+#phase{font:400 15px/1 Bungee,Impact,sans-serif;background:var(--panel);color:var(--mint);border:2px solid var(--mint);border-radius:12px;padding:12px 16px;min-height:46px;cursor:pointer;touch-action:none}
+#phase.on{background:var(--mint);color:#0c2426}
+@media(hover:hover) and (pointer:fine){#phase{display:none}}
+@media(max-width:600px){.stat{padding:4px 8px}.stat strong{font-size:16px}.brand svg{width:30px;height:30px}.card{padding:14px}}
+.legal{font-size:13px;color:var(--dim)}
+.legal a{color:var(--ink)}
+#perr{color:var(--coral)!important}
