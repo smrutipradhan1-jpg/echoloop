@@ -1,0 +1,65 @@
+name: Test builds
+# Builds a fresh Android APK and an unsigned iPhone .ipa on every push to main,
+# then publishes both to the "test-build" GitHub Release (stable download links).
+on:
+  workflow_dispatch:
+  push:
+    branches: [main]
+permissions:
+  contents: write
+jobs:
+  android:
+    runs-on: ubuntu-latest
+    defaults: { run: { working-directory: . } }
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with: { node-version: 22 }
+      - uses: actions/setup-java@v4
+        with: { distribution: temurin, java-version: 21 }
+      - name: Build web app and Android project
+        env:
+          VITE_API_URL: ${{ vars.API_URL }}
+        run: npm ci && npm run build && npx cap sync android
+      - name: Debug APK
+        working-directory: ./android
+        run: ./gradlew assembleDebug --no-daemon && cp app/build/outputs/apk/debug/app-debug.apk $GITHUB_WORKSPACE/Echoloop-debug.apk
+      - uses: actions/upload-artifact@v4
+        with: { name: android, path: Echoloop-debug.apk }
+  ios:
+    runs-on: macos-latest
+    defaults: { run: { working-directory: . } }
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with: { node-version: 22 }
+      - name: Build web app and iOS project
+        env:
+          VITE_API_URL: ${{ vars.API_URL }}
+        run: npm ci && npm run build && npx cap sync ios
+      - name: Unsigned iPhone build (.ipa)
+        working-directory: ./ios/App
+        run: |
+          xcodebuild -project App.xcodeproj -scheme App -configuration Release -sdk iphoneos \
+            -destination 'generic/platform=iOS' -derivedDataPath $RUNNER_TEMP/dd \
+            CODE_SIGNING_ALLOWED=NO CODE_SIGNING_REQUIRED=NO CODE_SIGN_IDENTITY="" build
+          mkdir -p $RUNNER_TEMP/pkg/Payload
+          cp -R $RUNNER_TEMP/dd/Build/Products/Release-iphoneos/App.app $RUNNER_TEMP/pkg/Payload/
+          cd $RUNNER_TEMP/pkg && zip -qry $GITHUB_WORKSPACE/Echoloop-unsigned.ipa Payload
+      - uses: actions/upload-artifact@v4
+        with: { name: ios, path: Echoloop-unsigned.ipa }
+  release:
+    needs: [android, ios]
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/download-artifact@v4
+        with: { merge-multiple: true }
+      - name: Publish to the test-build release
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          gh release delete test-build --repo ${{ github.repository }} --yes --cleanup-tag || true
+          gh release create test-build --repo ${{ github.repository }} --target ${{ github.sha }} --prerelease \
+            --title "Test build #${{ github.run_number }}" \
+            --notes "Android: install Echoloop-debug.apk on any Android 7+ phone. iPhone: Echoloop-unsigned.ipa is unsigned; install it with Sideloadly or AltStore using your Apple ID (re-install every 7 days with a free Apple ID)." \
+            Echoloop-debug.apk Echoloop-unsigned.ipa

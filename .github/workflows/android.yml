@@ -2,8 +2,6 @@ name: Android build
 # Builds a debug APK you can install on any Android phone for testing.
 on:
   workflow_dispatch:
-  push:
-    branches: [main]
 jobs:
   build:
     runs-on: ubuntu-latest
