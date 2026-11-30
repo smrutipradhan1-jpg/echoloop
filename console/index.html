@@ -1,0 +1,36 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="robots" content="noindex,nofollow">
+<title>Echoloop Owner Console</title>
+</head>
+<body>
+<header class="bar">
+  <div class="brand"><i></i><b>ECHOLOOP</b><span>Owner console</span></div>
+  <div class="conn"><span id="connLabel" class="badge"></span><button class="btn ghost" id="connBtn">Connect server</button></div>
+</header>
+<div class="shell">
+  <nav id="nav">
+    <button data-p="overview" class="on">Overview</button>
+    <button data-p="leaderboard">Daily leaderboard <span class="count" id="cntFlag"></span></button>
+    <button data-p="settings">Live settings</button>
+    <button data-p="audit">Audit log</button>
+  </nav>
+  <main id="main"></main>
+</div>
+<dialog id="connDlg">
+  <form id="connForm" method="dialog">
+    <h2>Connect to your server</h2>
+    <p class="muted">The token stays in this browser tab only and is cleared when you close it.</p>
+    <label for="cUrl">API address</label><input id="cUrl" placeholder="https://api.echoloop.example" required>
+    <label for="cTok">Admin token</label><input id="cTok" type="password" required autocomplete="off">
+    <p class="err" id="cErr" hidden></p>
+    <div class="row"><button class="btn" id="cGo" value="go">Connect</button><button class="btn ghost" value="cancel" formnovalidate>Cancel</button><button class="btn ghost" id="cSample" value="sample" formnovalidate>Use sample data</button></div>
+  </form>
+</dialog>
+<div class="toast" id="toast" hidden></div>
+<script type="module" src="./src/console.js"></script>
+</body>
+</html>

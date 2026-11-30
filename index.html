@@ -26,9 +26,11 @@
     <div class="over" id="over">
       <div class="card" id="menu">
         <h1 id="ttl">Outrun yourself</h1>
+        <p class="announce" id="announce" hidden></p>
         <p id="msg">Every few seconds your recent moves return as an Echo that loops forever. Grab shards, dodge your past.</p>
         <div class="modes" id="modes"></div>
         <div class="day" id="dayrow" hidden><button id="dprev" aria-label="Earlier day">‹</button><span id="dlabel"></span><button id="dnext" aria-label="Later day">›</button></div>
+        <div class="lb" id="lb" hidden><div class="lbhead"><b>Today's top players</b><input id="pname" maxlength="16" placeholder="Your name" aria-label="Your leaderboard name"></div><ol id="lblist"></ol></div>
         <h2>Player colour</h2>
         <div class="skins" id="skins"></div>
         <div class="row"><button class="btn" id="go">Start loop</button><button class="btn flat" id="passbtn">Loop Pass</button></div>

@@ -1,4 +1,6 @@
 import { config } from './config.js';
+import { remote } from './remote.js';
+import { Capacitor } from '@capacitor/core';
 
 export function startGame(m){
 const cv=document.getElementById('cv'),cx=cv.getContext('2d'),wrap=document.getElementById('wrap');
@@ -48,9 +50,22 @@ function upd(){$('score').textContent=score;$('echoes').textContent=echoes.lengt
 function burst(x,y,c,n){for(let i=0;i<n;i++){const a=Math.random()*6.28,s=.002+Math.random()*.006;parts.push({x,y,vx:Math.cos(a)*s,vy:Math.sin(a)*s,l:1,c})}}
 function pop(x,y,txt,c){pops.push({x,y,txt,c,l:1})}
 
+let lbDate=null,lbRows=null;
+async function loadLeaderboard(){
+  if(!remote.online||mode.id!=='daily'){$('lb').hidden=true;return}
+  const d=dstr(dayOff);lbDate=d;const top=await remote.leaderboard(d);if(lbDate!==d)return;
+  lbRows=top;$('lb').hidden=!top;if(!top)return;
+  const me=remote.name();$('pname').value=me;
+  $('lblist').innerHTML=top.length?top.slice(0,5).map(r=>`<li class="${me&&r.name===me?'me':''}"><span>${String(r.name).replace(/[&<>"']/g,'')}</span><b>${r.score}</b></li>`).join(''):'<li><span>No scores yet. Be first!</span></li>';
+}
+const rc=()=>remote.config()||{};
+const modeOn=m=>!(m.id==='mirror'&&rc().modes?.mirror===false)&&!(m.id==='tight'&&rc().modes?.tight===false);
 function renderMenu(){
   const p=hasPass();
-  $('modes').innerHTML=MODES.map((m,i)=>`<button class="mode${m===mode?' sel':''}" data-i="${i}"><b>${m.name}${m.pass&&!p?'<span class="lock">Pass</span>':''}</b><small>${m.d}</small></button>`).join('');
+  if(!modeOn(mode))mode=MODES[0];
+  $('announce').hidden=!rc().announcement;$('announce').textContent=rc().announcement||'';
+  loadLeaderboard();
+  $('modes').innerHTML=MODES.filter(modeOn).map((m,i)=>`<button class="mode${m===mode?' sel':''}" data-i="${MODES.indexOf(m)}"><b>${m.name}${m.pass&&!p?'<span class="lock">Pass</span>':''}</b><small>${m.d}</small></button>`).join('');
   $('skins').innerHTML=SKINS.map((s,i)=>`<button class="skin${i===save.skin?' sel':''}" data-i="${i}" aria-label="${s.n}${i&&!p?', Loop Pass':''}" style="background:${s.c}">${i&&!p?'<span>★</span>':''}</button>`).join('');
   $('dayrow').hidden=mode.id!=='daily';
   const st=save.streak.count&&(save.streak.last===dstr(0)||save.streak.last===dstr(1))?save.streak.count:0;
@@ -59,7 +74,7 @@ function renderMenu(){
   $('passbtn').textContent=m.label();
   upd();
 }
-function show(which){$('over').hidden=false;$('menu').hidden=which!=='menu';$('pass').hidden=which!=='pass';if(which==='menu')renderMenu();else{save.stats.paywall++;persist();renderPass()}}
+function show(which){$('over').hidden=false;$('menu').hidden=which!=='menu';$('pass').hidden=which!=='pass';if(which==='menu')renderMenu();else{save.stats.paywall++;persist();remote.track({type:'paywall_view'});renderPass()}}
 function renderPass(){
   const s=save.stats,y=m.price('year'),mo=m.price('month');
   $('pr-year').textContent=y.price+y.per;$('pr-month').textContent=mo.price+mo.per;
@@ -79,7 +94,7 @@ $('pback').onclick=()=>show('menu');
 $('trial').onclick=async()=>{
   if(hasPass()){show('menu');return}
   busy=true;$('perr').hidden=true;renderPass();
-  try{if(await m.purchase(plan)){save.stats.trials++;persist();show('menu')}}
+  try{if(await m.purchase(plan)){save.stats.trials++;persist();remote.track({type:'trial_start'});remote.flush();show('menu')}}
   catch(e){$('perr').textContent=e?.message||'Purchase failed. Please try again.';$('perr').hidden=false}
   finally{busy=false;if(!$('pass').hidden)renderPass()}
 };
@@ -93,6 +108,8 @@ m.onChange(()=>{renderMenu();if(!$('pass').hidden)renderPass()});
 $('preset').onclick=()=>{m.resetDemo();renderPass();upd()};
 document.querySelector('.price').onclick=e=>{const b=e.target.closest('.plan');if(!b)return;plan=b.dataset.plan;document.querySelectorAll('.plan').forEach(x=>x.classList.toggle('sel',x===b));renderPass()};
 $('go').onclick=start;
+$('pname').onchange=async()=>{const n=$('pname').value.trim().slice(0,16);try{await remote.setName(n);loadLeaderboard()}catch(e){}};
+remote.init(Capacitor.getPlatform()).then(()=>renderMenu());
 
 function start(){if(locked()){$('pttl').textContent=mode.id==='daily'?'Replay past arenas':'Unlock '+mode.name;show('pass');return}reset();state='play';$('over').hidden=true}
 function die(){
@@ -100,7 +117,12 @@ function die(){
   const k=key(),nb=score>(save.best[k]||0);save.stats.runs++;
   if(nb){save.best[k]=score;save.ghost[k]=rec}
   if(mode.id==='daily'&&dayOff===0&&save.streak.last!==dstr(0)){save.streak.count=save.streak.last===dstr(1)?save.streak.count+1:1;save.streak.last=dstr(0)}
-  persist();m.afterRun(save.stats.runs);
+  persist();
+  const secs=+(frame/60).toFixed(1);
+  remote.track({type:'run_end',mode:mode.id,score,echoes:echoes.length,seconds:secs});
+  m.afterRun(save.stats.runs).then(shown=>{if(shown)remote.track({type:'ad_shown'})});
+  remote.flush();
+  if(mode.id==='daily'&&dayOff===0&&score>0)remote.submitDaily(dstr(0),score,echoes.length,secs).then(r=>{if(r){$('msg').textContent+=` You're #${r.rank} of ${r.total} today.`;loadLeaderboard()}});
   $('ttl').textContent=nb?'New best!':'Caught by your past';
   $('msg').textContent=`${score} points with ${echoes.length} echo${echoes.length===1?'':'es'} in ${mode.name}.`+(ghost&&!nb?' Your best ghost got further.':'');
   $('go').textContent='Loop again';

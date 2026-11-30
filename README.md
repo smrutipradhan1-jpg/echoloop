@@ -113,3 +113,30 @@ In Xcode, set your Team under Signing & Capabilities, add the **In-App Purchase*
 | Cost per install | Under $0.50 in test countries |
 
 RevenueCat's dashboard shows trial and conversion numbers. Install and retention numbers come from App Store Connect and Play Console.
+
+## Owner console and server
+
+The repository also contains:
+
+| Folder | What it is |
+|---|---|
+| `server/` | Small API (Node 22 + SQLite): anonymous player IDs, play stats, the **daily arena leaderboard** with basic anti-cheat (points-per-second limit), **live settings** read by the game at launch, and a RevenueCat webhook for subscription revenue. `npm test` runs its tests. |
+| `console/` | **Owner console** (web): revenue (Loop Pass + estimated ads), daily players, paywall→trial conversion, runs by mode, leaderboard moderation (flags suspicious scores; hide or ban), live settings (ad frequency, modes on/off, leaderboard on/off, menu announcement), audit log. Works on sample data until you click **Connect server**. |
+
+### Run them on your computer
+
+```bash
+cd server && npm install && cp .env.example .env && npm run seed && npm start
+```
+
+```bash
+cd console && npm install && npm run dev
+```
+
+Open http://localhost:5175 and connect with `http://localhost:8080` plus `ADMIN_TOKEN` from `server/.env`.
+
+### Connect the game
+
+Set `VITE_API_URL` in `.env` (and in GitHub → Settings → Variables as `API_URL` for the APK build) to your deployed server address. Without it, the game runs fully offline as before.
+
+Deploy the server with `server/Dockerfile` on any host with a persistent disk. Set strong `JWT_SECRET` and `ADMIN_TOKEN`, and add your console's address to `CORS_ORIGINS`.

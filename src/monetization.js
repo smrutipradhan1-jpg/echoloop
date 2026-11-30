@@ -134,14 +134,17 @@ export const monetization = {
 
   // Called after each game over. Shows an interstitial to free players on a gentle schedule.
   async afterRun(totalRuns) {
-    if (!native || pass || !adsReady) return;
+    if (!native || pass || !adsReady) return false;
     const a = config.ads;
-    if (totalRuns <= a.graceRuns || totalRuns % a.everyNRuns !== 0) return;
-    if (Date.now() - lastAdAt < a.minSecondsBetween * 1000) return;
+    if (a.enabled === false) return false;
+    if (totalRuns <= a.graceRuns || totalRuns % a.everyNRuns !== 0) return false;
+    if (Date.now() - lastAdAt < a.minSecondsBetween * 1000) return false;
+    let shown = false;
     try {
       await AdMob.showInterstitial();
-      lastAdAt = Date.now();
+      lastAdAt = Date.now(); shown = true;
     } catch (e) { console.warn('[Echoloop] ad show', e); }
     preloadAd();
+    return shown;
   },
 };

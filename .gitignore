@@ -6,3 +6,6 @@ android/.gradle/
 ios/App/Pods/
 *.keystore
 *.jks
+dist-preview/
+server/data/
+server/.env

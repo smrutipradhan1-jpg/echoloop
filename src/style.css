@@ -72,3 +72,11 @@ canvas{display:block;border-radius:18px;background:#0f2e31;box-shadow:0 0 0 2px 
 .legal{font-size:13px;color:var(--dim)}
 .legal a{color:var(--ink)}
 #perr{color:var(--coral)!important}
+.announce{background:color-mix(in srgb,var(--sun) 18%,transparent);border:1px solid var(--sun);color:var(--ink)!important;border-radius:10px;padding:6px 10px}
+.lb{margin-top:10px;background:var(--panel);border:1px solid var(--edge);border-radius:12px;padding:8px 10px}
+.lbhead{display:flex;justify-content:space-between;align-items:center;gap:8px}
+.lbhead input{width:8.5em;font:inherit;font-size:14px;background:var(--bg);color:var(--ink);border:1px solid var(--edge);border-radius:8px;padding:4px 8px;min-height:34px}
+.lb ol{margin:6px 0 0;padding-left:1.6em;font-size:14px;display:grid;gap:2px}
+.lb li{display:flex;justify-content:space-between;gap:8px}
+.lb li b{font-variant-numeric:tabular-nums}
+.lb li.me{color:var(--sun);font-weight:600}
