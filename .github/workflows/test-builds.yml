@@ -26,11 +26,11 @@ jobs:
         env:
           VITE_API_URL: ${{ vars.API_URL }}
         run: npm ci && npm run build && npx cap sync android
-      - name: Debug APK
+      - name: Release APK (test-signed, not debuggable)
         working-directory: android
         run: |
-          VERSION_CODE=$BUILD VERSION_NAME=$APP_VERSION ./gradlew assembleDebug --no-daemon
-          cp app/build/outputs/apk/debug/app-debug.apk "$GITHUB_WORKSPACE/Echoloop-$APP_VERSION-build$BUILD.apk"
+          VERSION_CODE=$BUILD VERSION_NAME=$APP_VERSION ./gradlew assembleRelease --no-daemon
+          cp app/build/outputs/apk/release/app-release.apk "$GITHUB_WORKSPACE/Echoloop-$APP_VERSION-build$BUILD.apk"
       - uses: actions/upload-artifact@v4
         with: { name: android, path: 'Echoloop-*.apk' }
   ios:
