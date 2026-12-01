@@ -1,0 +1,40 @@
+# Render Blueprint: deploys the Echoloop API (with a persistent disk) and its owner console.
+# Open https://render.com/deploy?repo=https://github.com/smrutipradhan1-jpg/echoloop
+services:
+  - type: web
+    name: echoloop-api
+    runtime: docker
+    dockerfilePath: ./server/Dockerfile
+    dockerContext: ./server
+    plan: starter
+    region: singapore
+    healthCheckPath: /health
+    autoDeploy: true
+    disk:
+      name: echoloop-data
+      mountPath: /data
+      sizeGB: 1
+    envVars:
+      - key: NODE_ENV
+        value: production
+      - key: DB_PATH
+        value: /data/echoloop.db
+      - key: JWT_SECRET
+        generateValue: true
+      - key: ADMIN_TOKEN
+        generateValue: true
+      - key: REVENUECAT_WEBHOOK_AUTH
+        generateValue: true
+      - key: CORS_ORIGINS
+        value: https://localhost,capacitor://localhost,https://echoloop-console.onrender.com
+      - key: SEED_SAMPLE_DATA
+        value: "true"
+  - type: web
+    name: echoloop-console
+    runtime: static
+    buildCommand: cd console && npm ci && npm run build
+    staticPublishPath: ./console/dist
+    headers:
+      - path: /*
+        name: X-Robots-Tag
+        value: noindex, nofollow

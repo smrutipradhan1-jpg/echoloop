@@ -13,5 +13,8 @@ const cfg = {
   corsOrigins: (e.CORS_ORIGINS || '').split(',').map((s) => s.trim()).filter(Boolean),
 };
 if (e.NODE_ENV === 'production') for (const k of ['jwtSecret', 'adminToken']) if (/^(dev-|change-me)/.test(cfg[k])) throw new Error(`Set a strong ${k} in production`);
+const db = openDb(e.DB_PATH || './data/echoloop.db');
+// First start of a test server: add sample players, scores and stats for the owner console.
+if (e.SEED_SAMPLE_DATA === 'true' && db.prepare('SELECT COUNT(*) n FROM players').get().n === 0) { await import('./seed.js'); console.log('Loaded sample data'); }
 const port = +(e.PORT || 8080);
-createApp(openDb(e.DB_PATH || './data/echoloop.db'), cfg).listen(port, () => console.log(`Echoloop API on :${port}`));
+createApp(db, cfg).listen(port, () => console.log(`Echoloop API on :${port}`));
